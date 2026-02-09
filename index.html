@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Burndown - Suivi de projet</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="app">
+    <header class="top">
+      <div>
+        <div class="eyebrow">Suivi simple</div>
+        <h1>Burndown Chart</h1>
+        <p class="subtitle">Une deadline claire, un graphique clair, et un statut en un coup d oeil.</p>
+      </div>
+      <div class="status" id="statusCard">
+        <div class="status-label">Statut</div>
+        <div class="status-value" id="statusValue"></div>
+        <div class="status-meta" id="statusMeta"></div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>Parametres</h2>
+        <div class="field">
+          <label for="startDate">Debut</label>
+          <input id="startDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="endDate">Deadline</label>
+          <input id="endDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="totalWork">Travail total (points)</label>
+          <input id="totalWork" type="number" min="1" step="1" />
+        </div>
+        <div class="hint">Astuce : garde le total stable, et ajoute des points restants au fil des jours.</div>
+      </section>
+
+      <section class="card chart-card">
+        <div class="chart-head">
+          <h2>Progression</h2>
+          <div class="legend">
+            <span class="dot ideal"></span> Ideal
+            <span class="dot actual"></span> Reel
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart" aria-label="Burndown chart"></canvas>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Ajouter un point</h2>
+        <div class="field">
+          <label for="entryDate">Date</label>
+          <input id="entryDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="entryRemaining">Points restants</label>
+          <input id="entryRemaining" type="number" min="0" step="1" />
+        </div>
+        <button id="addEntry" class="primary">Ajouter</button>
+
+        <div class="divider"></div>
+        <h3>Historique</h3>
+        <div id="entries" class="entries"></div>
+        <button id="clearAll" class="ghost">Effacer tout</button>
+      </section>
+
+      <section class="card guide">
+        <h2>Guide rapide</h2>
+        <p>Le burndown compare le travail restant reel avec une trajectoire ideale jusqu�a la deadline.</p>
+        <ul>
+          <li>Fixe un total de points realiste au debut.</li>
+          <li>Ajoute les points restants a chaque update important.</li>
+          <li>Si la courbe reelle est au-dessus de l ideale, tu es en retard.</li>
+          <li>Si elle est en dessous, tu es en avance.</li>
+        </ul>
+        <p class="hint">Conseil : utilise toujours la meme unite pour garder une lecture claire.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

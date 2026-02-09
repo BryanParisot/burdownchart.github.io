@@ -1,0 +1,21 @@
+{
+  "startDate": "2026-02-01",
+  "endDate": "2026-02-28",
+  "totalWork": 120,
+  "entries": [
+    { "date": "2026-02-01", "remaining": 120 },
+    { "date": "2026-02-03", "remaining": 110 },
+    { "date": "2026-02-05", "remaining": 98 },
+    { "date": "2026-02-07", "remaining": 92 },
+    { "date": "2026-02-10", "remaining": 80 },
+    { "date": "2026-02-12", "remaining": 70 },
+    { "date": "2026-02-14", "remaining": 63 },
+    { "date": "2026-02-16", "remaining": 54 },
+    { "date": "2026-02-18", "remaining": 47 },
+    { "date": "2026-02-20", "remaining": 38 },
+    { "date": "2026-02-22", "remaining": 28 },
+    { "date": "2026-02-24", "remaining": 20 },
+    { "date": "2026-02-26", "remaining": 10 },
+    { "date": "2026-02-28", "remaining": 0 }
+  ]
+}

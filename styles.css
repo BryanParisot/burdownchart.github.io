@@ -1,0 +1,271 @@
+:root {
+  --bg: #f7f2ea;
+  --ink: #1f1b16;
+  --muted: #6a5f53;
+  --card: #fffaf3;
+  --accent: #2f6f7e;
+  --accent-2: #d35d2d;
+  --line: #e6dccf;
+  --shadow: 0 10px 30px rgba(31, 27, 22, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.bg {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(800px 400px at 10% 10%, rgba(47, 111, 126, 0.16), transparent),
+    radial-gradient(600px 300px at 85% 15%, rgba(211, 93, 45, 0.18), transparent),
+    linear-gradient(120deg, #f7f2ea, #f2eadf 40%, #f7f2ea);
+  z-index: -1;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 40px auto 60px;
+  padding: 0 20px;
+}
+
+.top {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+h1 {
+  font-size: 42px;
+  margin: 6px 0 8px;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+}
+
+.status {
+  min-width: 220px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.status-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.status-value {
+  font-size: 24px;
+  margin-top: 6px;
+}
+
+.status-meta {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.grid > .card:nth-child(1) {
+  grid-column: span 3;
+}
+
+.grid > .card:nth-child(2) {
+  grid-column: span 6;
+}
+
+.grid > .card:nth-child(3) {
+  grid-column: span 3;
+}
+
+.grid > .card.guide {
+  grid-column: span 12;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+label {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+input {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 16px;
+  background: #fffdf8;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  margin-top: 10px;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.dot.ideal {
+  background: var(--accent);
+}
+
+.dot.actual {
+  background: var(--accent-2);
+}
+
+.chart-wrap {
+  height: 320px;
+}
+
+.entries {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.entry {
+  display: flex;
+  justify-content: space-between;
+  background: #fffdf7;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.entry button {
+  background: transparent;
+  color: var(--accent-2);
+  padding: 0;
+  font-size: 13px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: 14px 0;
+}
+
+.guide ul {
+  margin: 8px 0 0 18px;
+  color: var(--muted);
+}
+
+.guide p {
+  margin: 6px 0;
+}
+
+@media (max-width: 980px) {
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .grid > .card {
+    grid-column: span 1;
+  }
+
+  .chart-wrap {
+    height: 260px;
+  }
+}
