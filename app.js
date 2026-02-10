@@ -12,6 +12,10 @@ const session = {
   profileKey: '',
 };
 
+const config = {
+  baseUrl: '',
+};
+
 const els = {
   startDate: $('startDate'),
   endDate: $('endDate'),
@@ -30,6 +34,7 @@ const els = {
   trelloVelocity: $('trelloVelocity'),
   trelloRemainingDays: $('trelloRemainingDays'),
   trelloRemainingList: $('trelloRemainingList'),
+  backendBaseUrl: $('backendBaseUrl'),
   trelloApiKey: $('trelloApiKey'),
   trelloToken: $('trelloToken'),
   trelloBoardId: $('trelloBoardId'),
@@ -44,6 +49,7 @@ const els = {
 
 const STORAGE_KEY = 'burndownData';
 const SESSION_KEY = 'trelloSession';
+const CONFIG_KEY = 'appConfig';
 
 function todayISO() {
   const d = new Date();
@@ -85,6 +91,21 @@ function loadSession() {
 
 function saveSession() {
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+
+function loadConfig() {
+  const raw = localStorage.getItem(CONFIG_KEY);
+  if (!raw) return;
+  const data = JSON.parse(raw);
+  config.baseUrl = data.baseUrl || '';
+}
+
+function saveConfig() {
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+}
+
+function applyConfigToInputs() {
+  els.backendBaseUrl.value = config.baseUrl;
 }
 
 function clearSession() {
@@ -364,13 +385,17 @@ function trelloHeaders() {
 }
 
 async function trelloHealthCheck() {
+  if (!config.baseUrl) {
+    return { ok: false, error: 'Backend URL manquante' };
+  }
   if (!session.profileId || !session.profileKey) {
     return { ok: false, error: 'Non connecte' };
   }
   try {
-    const res = await fetch(`/api/health?profileId=${encodeURIComponent(session.profileId)}`, {
-      headers: trelloHeaders(),
-    });
+    const res = await fetch(
+      `${config.baseUrl}/api/health?profileId=${encodeURIComponent(session.profileId)}`,
+      { headers: trelloHeaders() }
+    );
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, error: data.error || 'Erreur connexion' };
     return { ok: true, board: data.board || '' };
@@ -392,9 +417,10 @@ async function syncFromTrello() {
     : 'Connecte';
 
   try {
-    const res = await fetch(`/api/trello?profileId=${encodeURIComponent(session.profileId)}`, {
-      headers: trelloHeaders(),
-    });
+    const res = await fetch(
+      `${config.baseUrl}/api/trello?profileId=${encodeURIComponent(session.profileId)}`,
+      { headers: trelloHeaders() }
+    );
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       els.trelloStatus.textContent = err.error || 'Erreur Trello';
@@ -438,6 +464,12 @@ async function syncFromTrello() {
 }
 
 async function connectProfile() {
+  config.baseUrl = els.backendBaseUrl.value.trim();
+  saveConfig();
+  if (!config.baseUrl) {
+    els.trelloStatus.textContent = 'Backend URL manquante';
+    return;
+  }
   const payload = {
     apiKey: els.trelloApiKey.value.trim(),
     token: els.trelloToken.value.trim(),
@@ -451,7 +483,7 @@ async function connectProfile() {
   }
 
   try {
-    const res = await fetch('/api/profile', {
+    const res = await fetch(`${config.baseUrl}/api/profile`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -483,6 +515,8 @@ function disconnectProfile() {
 function init() {
   loadState();
   loadSession();
+  loadConfig();
+  applyConfigToInputs();
   setInputs();
   updateAll();
 
