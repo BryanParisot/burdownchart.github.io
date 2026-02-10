@@ -7,6 +7,11 @@ const state = {
   entries: [],
 };
 
+const session = {
+  profileId: '',
+  profileKey: '',
+};
+
 const els = {
   startDate: $('startDate'),
   endDate: $('endDate'),
@@ -20,9 +25,24 @@ const els = {
   statusMeta: $('statusMeta'),
   statusCard: $('statusCard'),
   canvas: $('chart'),
+  trelloTotalPoints: $('trelloTotalPoints'),
+  trelloRemainingPoints: $('trelloRemainingPoints'),
+  trelloVelocity: $('trelloVelocity'),
+  trelloRemainingDays: $('trelloRemainingDays'),
+  trelloRemainingList: $('trelloRemainingList'),
+  trelloApiKey: $('trelloApiKey'),
+  trelloToken: $('trelloToken'),
+  trelloBoardId: $('trelloBoardId'),
+  trelloDoneList: $('trelloDoneList'),
+  trelloConnect: $('trelloConnect'),
+  trelloDisconnect: $('trelloDisconnect'),
+  trelloStatus: $('trelloStatus'),
+  trelloSection: $('trelloSection'),
+  trelloCardsSection: $('trelloCardsSection'),
 };
 
 const STORAGE_KEY = 'burndownData';
+const SESSION_KEY = 'trelloSession';
 
 function todayISO() {
   const d = new Date();
@@ -52,6 +72,24 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadSession() {
+  const raw = localStorage.getItem(SESSION_KEY);
+  if (!raw) return;
+  const data = JSON.parse(raw);
+  session.profileId = data.profileId || '';
+  session.profileKey = data.profileKey || '';
+}
+
+function saveSession() {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+
+function clearSession() {
+  session.profileId = '';
+  session.profileKey = '';
+  localStorage.removeItem(SESSION_KEY);
 }
 
 function setInputs() {
@@ -84,7 +122,7 @@ function renderEntries() {
     .map((e, i) => {
       return `
         <div class="entry">
-          <span>${formatDate(e.date)} — ${e.remaining} pts</span>
+          <span>${formatDate(e.date)} - ${e.remaining} pts</span>
           <button data-index="${i}">Supprimer</button>
         </div>
       `;
@@ -266,8 +304,177 @@ function clearAll() {
   updateAll();
 }
 
+function renderTrelloCards(cards) {
+  const remaining = cards.filter((c) => !c.done);
+  if (remaining.length === 0) {
+    els.trelloRemainingList.innerHTML = '<div class="hint">Aucune carte restante.</div>';
+    return;
+  }
+
+  els.trelloRemainingList.innerHTML = remaining
+    .map((c) => {
+      const title = c.title || c.name || 'Sans titre';
+      return `
+        <div class="card-item">
+          <strong>${c.points} pts</strong>
+          <span>${title}</span>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function updateMetrics(data) {
+  const total = Number(data.totalPoints || 0);
+  const remaining = Number(data.remainingPoints || 0);
+  const done = Number(data.donePoints || 0);
+
+  const today = todayISO();
+  const start = state.startDate || today;
+  const elapsedDays = Math.max(1, daysBetween(start, today));
+  const velocity = done / elapsedDays;
+  const remainingDays = velocity > 0 ? remaining / velocity : Infinity;
+
+  els.trelloTotalPoints.textContent = total.toFixed(0);
+  els.trelloRemainingPoints.textContent = remaining.toFixed(0);
+  els.trelloVelocity.textContent = velocity.toFixed(2);
+  els.trelloRemainingDays.textContent = Number.isFinite(remainingDays)
+    ? remainingDays.toFixed(1)
+    : 'n/a';
+}
+
+function setTrelloVisible(visible) {
+  const method = visible ? 'remove' : 'add';
+  els.trelloSection.classList[method]('trello-hidden');
+  els.trelloCardsSection.classList[method]('trello-hidden');
+}
+
+function trelloHeaders() {
+  const headers = {};
+  if (session.profileKey) {
+    headers.Authorization = `Bearer ${session.profileKey}`;
+  }
+  return headers;
+}
+
+async function trelloHealthCheck() {
+  if (!session.profileId || !session.profileKey) {
+    return { ok: false, error: 'Non connecte' };
+  }
+  try {
+    const res = await fetch(`/api/health?profileId=${encodeURIComponent(session.profileId)}`, {
+      headers: trelloHeaders(),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Erreur connexion' };
+    return { ok: true, board: data.board || '' };
+  } catch (err) {
+    return { ok: false, error: err.message || 'Erreur connexion' };
+  }
+}
+
+async function syncFromTrello() {
+  const health = await trelloHealthCheck();
+  if (!health.ok) {
+    els.trelloStatus.textContent = `Non connecte: ${health.error}`;
+    setTrelloVisible(false);
+    return;
+  }
+
+  els.trelloStatus.textContent = health.board
+    ? `Connecte a: ${health.board}`
+    : 'Connecte';
+
+  try {
+    const res = await fetch(`/api/trello?profileId=${encodeURIComponent(session.profileId)}`, {
+      headers: trelloHeaders(),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      els.trelloStatus.textContent = err.error || 'Erreur Trello';
+      setTrelloVisible(false);
+      return;
+    }
+
+    const data = await res.json();
+    if (!Number.isFinite(data.totalPoints) || !Number.isFinite(data.remainingPoints)) {
+      els.trelloStatus.textContent = 'Reponse Trello invalide';
+      setTrelloVisible(false);
+      return;
+    }
+
+    state.totalWork = data.totalPoints;
+
+    if (Array.isArray(data.entries) && data.entries.length > 0) {
+      state.entries = data.entries;
+      if (!state.startDate) {
+        state.startDate = data.entries[0].date;
+      }
+    }
+
+    if (!state.endDate && state.startDate) {
+      state.endDate = addDays(state.startDate, 14);
+    }
+
+    saveState();
+    setInputs();
+    updateAll();
+
+    if (Array.isArray(data.cards)) {
+      renderTrelloCards(data.cards);
+    }
+    updateMetrics(data);
+    setTrelloVisible(true);
+  } catch (err) {
+    els.trelloStatus.textContent = err.message || 'Erreur Trello';
+    setTrelloVisible(false);
+  }
+}
+
+async function connectProfile() {
+  const payload = {
+    apiKey: els.trelloApiKey.value.trim(),
+    token: els.trelloToken.value.trim(),
+    boardId: els.trelloBoardId.value.trim(),
+    doneListName: els.trelloDoneList.value.trim() || 'Valider',
+  };
+
+  if (!payload.apiKey || !payload.token || !payload.boardId) {
+    els.trelloStatus.textContent = 'Champs manquants';
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      els.trelloStatus.textContent = data.error || 'Erreur connexion';
+      return;
+    }
+
+    session.profileId = data.profileId;
+    session.profileKey = data.profileKey;
+    saveSession();
+    els.trelloStatus.textContent = 'Connecte';
+    await syncFromTrello();
+  } catch (err) {
+    els.trelloStatus.textContent = err.message || 'Erreur connexion';
+  }
+}
+
+function disconnectProfile() {
+  clearSession();
+  els.trelloStatus.textContent = 'Non connecte';
+  setTrelloVisible(false);
+}
+
 function init() {
   loadState();
+  loadSession();
   setInputs();
   updateAll();
 
@@ -280,7 +487,16 @@ function init() {
   els.addEntry.addEventListener('click', addEntry);
   els.clearAll.addEventListener('click', clearAll);
 
+  els.trelloConnect.addEventListener('click', connectProfile);
+  els.trelloDisconnect.addEventListener('click', disconnectProfile);
+
   window.addEventListener('resize', drawChart);
+
+  if (session.profileId && session.profileKey) {
+    syncFromTrello();
+  } else {
+    setTrelloVisible(false);
+  }
 }
 
 init();

@@ -23,7 +23,7 @@
     </header>
 
     <main class="grid">
-      <section class="card">
+      <section class="card settings">
         <h2>Parametres</h2>
         <div class="field">
           <label for="startDate">Debut</label>
@@ -37,7 +37,28 @@
           <label for="totalWork">Travail total (points)</label>
           <input id="totalWork" type="number" min="1" step="1" />
         </div>
-        <div class="hint">Astuce : garde le total stable, et ajoute des points restants au fil des jours.</div>
+        <div class="divider"></div>
+        <h3>Connexion Trello</h3>
+        <div class="field">
+          <label for="trelloApiKey">API Key</label>
+          <input id="trelloApiKey" type="password" />
+        </div>
+        <div class="field">
+          <label for="trelloToken">Token</label>
+          <input id="trelloToken" type="password" />
+        </div>
+        <div class="field">
+          <label for="trelloBoardId">Board ID</label>
+          <input id="trelloBoardId" type="text" />
+        </div>
+        <div class="field">
+          <label for="trelloDoneList">Done List</label>
+          <input id="trelloDoneList" type="text" placeholder="Valider" />
+        </div>
+        <button id="trelloConnect" class="ghost">Connecter</button>
+        <button id="trelloDisconnect" class="ghost">Deconnexion</button>
+        <div class="hint" id="trelloStatus">Non connecte</div>
+        <div class="hint">Les identifiants sont stockes cote serveur, pas dans le navigateur.</div>
       </section>
 
       <section class="card chart-card">
@@ -53,7 +74,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card add-entry">
         <h2>Ajouter un point</h2>
         <div class="field">
           <label for="entryDate">Date</label>
@@ -69,6 +90,20 @@
         <h3>Historique</h3>
         <div id="entries" class="entries"></div>
         <button id="clearAll" class="ghost">Effacer tout</button>
+      </section>
+
+      <section class="card metrics trello-section" id="trelloSection">
+        <h2>Indicateurs Trello</h2>
+        <div class="metric-line">Total points : <span id="trelloTotalPoints">-</span></div>
+        <div class="metric-line">Points restants : <span id="trelloRemainingPoints">-</span></div>
+        <div class="metric-line">Velocite (pts/jour) : <span id="trelloVelocity">-</span></div>
+        <div class="metric-line">Temps restant (jours) : <span id="trelloRemainingDays">-</span></div>
+        <div class="hint">Calcul base sur les prefixes comme [3] ou (5) dans le titre des cartes.</div>
+      </section>
+
+      <section class="card trello-cards trello-section" id="trelloCardsSection">
+        <h2>Cartes restantes</h2>
+        <div id="trelloRemainingList" class="cards-list"></div>
       </section>
 
       <section class="card guide">

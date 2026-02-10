@@ -111,19 +111,30 @@ h1 {
   font-size: 16px;
 }
 
-.grid > .card:nth-child(1) {
+.settings {
   grid-column: span 3;
 }
 
-.grid > .card:nth-child(2) {
+.chart-card {
   grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.grid > .card:nth-child(3) {
+.add-entry {
   grid-column: span 3;
 }
 
-.grid > .card.guide {
+.metrics {
+  grid-column: span 4;
+}
+
+.trello-cards {
+  grid-column: span 8;
+}
+
+.guide {
   grid-column: span 12;
 }
 
@@ -171,12 +182,6 @@ button {
   font-size: 13px;
   color: var(--muted);
   margin-top: 4px;
-}
-
-.chart-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 .chart-head {
@@ -251,6 +256,42 @@ button {
   margin: 6px 0;
 }
 
+.metric-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+  color: var(--muted);
+}
+
+.metric-line span {
+  color: var(--ink);
+}
+
+.cards-list {
+  display: grid;
+  gap: 8px;
+}
+
+.card-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffdf7;
+  color: var(--muted);
+}
+
+.card-item strong {
+  color: var(--ink);
+}
+
+.trello-hidden {
+  display: none;
+}
+
 @media (max-width: 980px) {
   .top {
     flex-direction: column;
@@ -261,7 +302,12 @@ button {
     grid-template-columns: 1fr;
   }
 
-  .grid > .card {
+  .settings,
+  .chart-card,
+  .add-entry,
+  .metrics,
+  .trello-cards,
+  .guide {
     grid-column: span 1;
   }
 
