@@ -36,6 +36,7 @@ const els = {
   trelloDoneList: $('trelloDoneList'),
   trelloConnect: $('trelloConnect'),
   trelloDisconnect: $('trelloDisconnect'),
+  trelloConnectForm: $('trelloConnectForm'),
   trelloStatus: $('trelloStatus'),
   trelloSection: $('trelloSection'),
   trelloCardsSection: $('trelloCardsSection'),
@@ -349,6 +350,11 @@ function setTrelloVisible(visible) {
   els.trelloCardsSection.classList[method]('trello-hidden');
 }
 
+function setConnectFormVisible(visible) {
+  const method = visible ? 'remove' : 'add';
+  els.trelloConnectForm.classList[method]('trello-hidden');
+}
+
 function trelloHeaders() {
   const headers = {};
   if (session.profileKey) {
@@ -460,6 +466,7 @@ async function connectProfile() {
     session.profileKey = data.profileKey;
     saveSession();
     els.trelloStatus.textContent = 'Connecte';
+    setConnectFormVisible(false);
     await syncFromTrello();
   } catch (err) {
     els.trelloStatus.textContent = err.message || 'Erreur connexion';
@@ -470,6 +477,7 @@ function disconnectProfile() {
   clearSession();
   els.trelloStatus.textContent = 'Non connecte';
   setTrelloVisible(false);
+  setConnectFormVisible(true);
 }
 
 function init() {
@@ -494,8 +502,10 @@ function init() {
 
   if (session.profileId && session.profileKey) {
     syncFromTrello();
+    setConnectFormVisible(false);
   } else {
     setTrelloVisible(false);
+    setConnectFormVisible(true);
   }
 }
 
